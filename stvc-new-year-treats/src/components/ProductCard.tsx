@@ -60,6 +60,8 @@ export default function ProductCard({
           <input
             type="number"
             inputMode="numeric"
+            min="0"
+            step="1"
             value={rawInput}
             onChange={(e) => onQuantityChange(product.id, e.target.value)}
             placeholder="0"

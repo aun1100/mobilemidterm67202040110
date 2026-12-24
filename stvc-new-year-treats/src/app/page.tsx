@@ -44,8 +44,14 @@ export default function HomePage() {
       setErrors((prev) => ({ ...prev, [productId]: 'กรุณากรอกเป็นตัวเลขเท่านั้น' }));
     } else if (num < 0) {
       setErrors((prev) => ({ ...prev, [productId]: 'จำนวนสินค้าต้องไม่ติดลบ' }));
+    } else if (!Number.isInteger(num)) {
+      setErrors((prev) => ({ ...prev, [productId]: 'กรุณากรอกจำนวนเป็นจำนวนเต็ม' }));
     } else if (num === 0) {
-      setErrors((prev) => ({ ...prev, [productId]: 'กรุณากรอกจำนวนมากกว่า 0 หรือปล่อยไว้หากไม่เลือก' }));
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[productId];
+        return next;
+      });
     } else {
       setErrors((prev) => {
         const next = { ...prev };
@@ -62,7 +68,7 @@ export default function HomePage() {
 
   const handleDecrement = (productId: string) => {
     const current = Number(rawInputs[productId]) || 0;
-    const next = current - 1;
+    const next = Math.max(0, current - 1);
     handleQuantityChange(productId, String(next));
   };
 
@@ -101,9 +107,7 @@ export default function HomePage() {
     };
   }, [quantities, deliveryMethod]);
 
-  const hasValidationError = Object.keys(errors).some(
-    (id) => Number(rawInputs[id]) < 0 || rawInputs[id] === ''
-  );
+  const hasValidationError = Object.keys(errors).length > 0;
   const canProceedToSummary = summary.totalItems > 0 && !hasValidationError;
 
   const handleConfirmOrder = (e: React.FormEvent) => {
@@ -294,6 +298,10 @@ export default function HomePage() {
               onClick={() => {
                 setRawInputs(Object.fromEntries(PRODUCTS.map((p) => [p.id, '0'])));
                 setErrors({});
+                setDeliveryMethod('pickup');
+                setCustomerName('');
+                setCustomerPhone('');
+                setOrderCode('');
                 setStep('order');
               }}
               className="w-full h-11 rounded-xl border border-amber-600 text-sm font-bold text-amber-700 hover:bg-amber-50 transition"
